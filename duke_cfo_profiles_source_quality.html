@@ -1,0 +1,559 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+#app { padding: 0.5rem 0 2rem; }
+
+.header { margin-bottom: 1.25rem; }
+.header h1 { font-size: 17px; font-weight: 600; color: var(--color-text-primary); }
+.header p  { font-size: 12px; color: var(--color-text-tertiary); margin-top: 3px; }
+
+.tab-bar { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.tab { padding: 7px 14px; font-size: 12px; font-weight: 500; border-radius: 99px; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); color: var(--color-text-secondary); cursor: pointer; transition: all .15s; }
+.tab.active { background: #1B4F72; color: #fff; border-color: #1B4F72; }
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+.ibox { border-radius: var(--border-radius-lg); padding: 12px 15px; margin-bottom: 1.25rem; font-size: 12.5px; line-height: 1.65; }
+.ibox.blue  { background:#E8F0FA; border:0.5px solid #7FAED6; color:#0D2F4F; }
+.ibox.teal  { background:#E1F5EE; border:0.5px solid #5DCAA5; color:#054032; }
+.ibox.coral { background:#FAECE7; border:0.5px solid #F0997B; color:#4A1B0C; }
+.ibox.amber { background:#FAEEDA; border:0.5px solid #FAC775; color:#412402; }
+@media (prefers-color-scheme: dark) {
+  .ibox.blue  { background:#0D2F4F; border-color:#2E6DA4; color:#AED3F0; }
+  .ibox.teal  { background:#04342C; border-color:#1D9E75; color:#9FE1CB; }
+  .ibox.coral { background:#4A1B0C; border-color:#D85A30; color:#F5C4B3; }
+  .ibox.amber { background:#412402; border-color:#EF9F27; color:#FAC775; }
+}
+
+.section-title { font-size: 11px; font-weight: 600; color: var(--color-text-secondary); margin-bottom: 10px; text-transform: uppercase; letter-spacing: .06em; }
+.chart-wrap { position: relative; width: 100%; margin-bottom: 1.5rem; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 1.5rem; }
+@media (max-width: 520px) { .two-col { grid-template-columns: 1fr; } }
+
+.data-table { width:100%; border-collapse:collapse; font-size:12px; margin-bottom:1.25rem; }
+.data-table th { text-align:left; padding:7px 10px; border-bottom:0.5px solid var(--color-border-secondary); color:var(--color-text-tertiary); font-weight:500; font-size:11px; text-transform:uppercase; letter-spacing:.04em; }
+.data-table td { padding:6px 10px; border-bottom:0.5px solid var(--color-border-tertiary); color:var(--color-text-primary); }
+.data-table .num { text-align:right; font-variant-numeric:tabular-nums; }
+.data-table tfoot td { font-weight:600; border-top:0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); }
+.data-table tr:last-child td { border-bottom:none; }
+
+.pct-bar-wrap { background: var(--color-background-tertiary); border-radius: 4px; height: 8px; min-width: 60px; overflow:hidden; display:inline-block; vertical-align:middle; }
+.pct-bar { height: 100%; border-radius: 4px; }
+
+.kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+.kpi { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 13px 15px; }
+.kpi-label { font-size: 10px; color: var(--color-text-tertiary); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .05em; }
+.kpi-val  { font-size: 20px; font-weight: 600; color: var(--color-text-primary); }
+.kpi-sub  { font-size: 11px; color: var(--color-text-tertiary); margin-top: 2px; }
+
+.pill { display:inline-block; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:500; }
+.pill.green { background:#E1F5EE; color:#054032; }
+.pill.amber { background:#FAEEDA; color:#412402; }
+.pill.red   { background:#FAECE7; color:#4A1B0C; }
+.pill.blue  { background:#E8F0FA; color:#0D2F4F; }
+@media (prefers-color-scheme:dark){
+  .pill.green{background:#054032;color:#9FE1CB}
+  .pill.amber{background:#412402;color:#FAC775}
+  .pill.red  {background:#4A1B0C;color:#F5C4B3}
+  .pill.blue {background:#0D2F4F;color:#AED3F0}
+}
+
+.legend { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:8px; font-size:11.5px; color:var(--color-text-secondary); }
+.leg-item { display:flex; align-items:center; gap:5px; }
+.leg-sq { width:10px; height:10px; border-radius:2px; flex-shrink:0; }
+
+.quality-card { background: var(--color-background-secondary); border-radius: var(--border-radius-lg); padding: 14px 16px; margin-bottom: 12px; }
+.qc-header { display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px; }
+.qc-name { font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
+.qc-total { font-size: 12px; color: var(--color-text-tertiary); }
+.qc-bars { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+.qc-stat { text-align:center; }
+.qc-stat-val { font-size: 18px; font-weight: 600; }
+.qc-stat-sub { font-size: 10px; color: var(--color-text-tertiary); margin-top: 2px; text-transform:uppercase; letter-spacing:.04em; }
+.qc-bar-row { margin-top: 8px; display:flex; gap:2px; border-radius:6px; overflow:hidden; height:10px; }
+.qc-seg { height: 100%; }
+</style>
+
+<div id="app">
+<div class="header">
+  <h1>Duke CFO — Full Profile, Industry & Source Quality</h1>
+  <p>1,639 total leads · New (1,328) + Reactivated (311) · All profiles mapped</p>
+</div>
+
+<div class="tab-bar">
+  <button class="tab active" onclick="sw('source')">Source Quality</button>
+  <button class="tab" onclick="sw('roles')">Roles & Job Functions</button>
+  <button class="tab" onclick="sw('industry')">Industry (Full)</button>
+  <button class="tab" onclick="sw('crossjf')">Job Function × Stage</button>
+  <button class="tab" onclick="sw('crossind')">Industry × Stage</button>
+</div>
+
+<!-- ===== SOURCE QUALITY ===== -->
+<div class="panel active" id="panel-source">
+  <div class="ibox blue">📣 <strong>Google has the highest PDE rate (4.9%)</strong> — most likely to get to program-explained stage. <strong>LinkedIn has the lowest rejection rate (20.9%)</strong> and strong PDE (4.1%). <strong>Facebook has the highest rejection rate (21.9%) and lowest PDE (2.4%)</strong> — volume-heavy but lowest quality. Organic is small (43 leads) but meaningful quality indicator. Direct/Inbound has a 44% rejection rate — poor quality, likely irrelevant traffic.</div>
+
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-label">Total Leads</div><div class="kpi-val">1,639</div><div class="kpi-sub">All sources</div></div>
+    <div class="kpi"><div class="kpi-label">Best PDE Rate</div><div class="kpi-val">Google</div><div class="kpi-sub">4.9% — 27 PDEs</div></div>
+    <div class="kpi"><div class="kpi-label">Lowest Rejection</div><div class="kpi-val">Google</div><div class="kpi-sub">19.8% rejected</div></div>
+    <div class="kpi"><div class="kpi-label">Highest Volume</div><div class="kpi-val">Google</div><div class="kpi-sub">546 leads</div></div>
+  </div>
+
+  <!-- Quality Cards -->
+  <div class="section-title">Source quality — Lead Called / PDE / Rejected breakdown</div>
+
+  <div class="quality-card">
+    <div class="qc-header">
+      <div class="qc-name" style="color:#EA4335">🔴 Google</div>
+      <div class="qc-total">546 total leads</div>
+    </div>
+    <div class="qc-bars">
+      <div class="qc-stat"><div class="qc-stat-val" style="color:#1D9E75">385</div><div class="qc-stat-sub">Lead Called</div><div style="font-size:11px;color:#1D9E75;font-weight:500">70.5%</div></div>
+      <div class="qc-stat"><div class="qc-stat-val" style="color:#EF9F27">27</div><div class="qc-stat-sub">PDE</div><div style="font-size:11px;color:#EF9F27;font-weight:500">4.9%</div></div>
+      <div class="qc-stat"><div class="qc-stat-val" style="color:#E24B4A">108</div><div class="qc-stat-sub">Rejected</div><div style="font-size:11px;color:#E24B4A;font-weight:500">19.8%</div></div>
+    </div>
+    <div class="qc-bar-row" style="margin-top:10px">
+      <div class="qc-seg" style="background:#1D9E75;width:70.5%"></div>
+      <div class="qc-seg" style="background:#EF9F27;width:4.9%"></div>
+      <div class="qc-seg" style="background:#E24B4A;width:19.8%"></div>
+      <div class="qc-seg" style="background:#888780;width:4.8%"></div>
+    </div>
+  </div>
+
+  <div class="quality-card">
+    <div class="qc-header">
+      <div class="qc-name" style="color:#0077B5">🔵 LinkedIn</div>
+      <div class="qc-total">532 total leads</div>
+    </div>
+    <div class="qc-bars">
+      <div class="qc-stat"><div class="qc-stat-val" style="color:#1D9E75">379</div><div class="qc-stat-sub">Lead Called</div><div style="font-size:11px;color:#1D9E75;font-weight:500">71.2%</div></div>
+      <div class="qc-stat"><div class="qc-stat-val" style="color:#EF9F27">22</div><div class="qc-stat-sub">PDE</div><div style="font-size:11px;color:#EF9F27;font-weight:500">4.1%</div></div>
+      <div class="qc-stat"><div class="qc-stat-val" style="color:#E24B4A">111</div><div class="qc-stat-sub">Rejected</div><div style="font-size:11px;color:#E24B4A;font-weight:500">20.9%</div></div>
+    </div>
+    <div class="qc-bar-row" style="margin-top:10px">
+      <div class="qc-seg" style="background:#1D9E75;width:71.2%"></div>
+      <div class="qc-seg" style="background:#EF9F27;width:4.1%"></div>
+      <div class="qc-seg" style="background:#E24B4A;width:20.9%"></div>
+      <div class="qc-seg" style="background:#888780;width:3.8%"></div>
+    </div>
+  </div>
+
+  <div class="quality-card">
+    <div class="qc-header">
+      <div class="qc-name" style="color:#1877F2">🔵 Facebook</div>
+      <div class="qc-total">461 total leads</div>
+    </div>
+    <div class="qc-bars">
+      <div class="qc-stat"><div class="qc-stat-val" style="color:#1D9E75">334</div><div class="qc-stat-sub">Lead Called</div><div style="font-size:11px;color:#1D9E75;font-weight:500">72.5%</div></div>
+      <div class="qc-stat"><div class="qc-stat-val" style="color:#EF9F27">11</div><div class="qc-stat-sub">PDE</div><div style="font-size:11px;color:#EF9F27;font-weight:500">2.4%</div></div>
+      <div class="qc-stat"><div class="qc-stat-val" style="color:#E24B4A">101</div><div class="qc-stat-sub">Rejected</div><div style="font-size:11px;color:#E24B4A;font-weight:500">21.9%</div></div>
+    </div>
+    <div class="qc-bar-row" style="margin-top:10px">
+      <div class="qc-seg" style="background:#1D9E75;width:72.5%"></div>
+      <div class="qc-seg" style="background:#EF9F27;width:2.4%"></div>
+      <div class="qc-seg" style="background:#E24B4A;width:21.9%"></div>
+      <div class="qc-seg" style="background:#888780;width:3.2%"></div>
+    </div>
+  </div>
+
+  <div class="quality-card">
+    <div class="qc-header">
+      <div class="qc-name" style="color:#1D9E75">🟢 Organic</div>
+      <div class="qc-total">43 total leads</div>
+    </div>
+    <div class="qc-bars">
+      <div class="qc-stat"><div class="qc-stat-val" style="color:#1D9E75">25</div><div class="qc-stat-sub">Lead Called</div><div style="font-size:11px;color:#1D9E75;font-weight:500">58.1%</div></div>
+      <div class="qc-stat"><div class="qc-stat-val" style="color:#EF9F27">1</div><div class="qc-stat-sub">PDE</div><div style="font-size:11px;color:#EF9F27;font-weight:500">2.3%</div></div>
+      <div class="qc-stat"><div class="qc-stat-val" style="color:#E24B4A">10</div><div class="qc-stat-sub">Rejected</div><div style="font-size:11px;color:#E24B4A;font-weight:500">23.3%</div></div>
+    </div>
+    <div class="qc-bar-row" style="margin-top:10px">
+      <div class="qc-seg" style="background:#1D9E75;width:58.1%"></div>
+      <div class="qc-seg" style="background:#EF9F27;width:2.3%"></div>
+      <div class="qc-seg" style="background:#E24B4A;width:23.3%"></div>
+      <div class="qc-seg" style="background:#888780;width:16.3%"></div>
+    </div>
+  </div>
+
+  <div class="section-title">Source quality comparison — chart</div>
+  <div class="legend">
+    <span class="leg-item"><span class="leg-sq" style="background:#1D9E75"></span>Lead Called</span>
+    <span class="leg-item"><span class="leg-sq" style="background:#EF9F27"></span>PDE</span>
+    <span class="leg-item"><span class="leg-sq" style="background:#E24B4A"></span>Rejected</span>
+    <span class="leg-item"><span class="leg-sq" style="background:#888780"></span>Raw/CNC/Others</span>
+  </div>
+  <div class="chart-wrap" style="height:240px"><canvas id="srcQualChart" role="img" aria-label="Source quality stacked bar"></canvas></div>
+
+  <div class="section-title">Full source quality table</div>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Source</th>
+        <th class="num">Total</th>
+        <th class="num">Lead Called</th>
+        <th class="num">Called %</th>
+        <th class="num">PDE</th>
+        <th class="num">PDE %</th>
+        <th class="num">Rejected</th>
+        <th class="num">Rej %</th>
+        <th class="num">Raw/CNC</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong style="color:#EA4335">Google</strong></td>
+        <td class="num">546</td>
+        <td class="num">385</td>
+        <td class="num"><span class="pill green">70.5%</span></td>
+        <td class="num">27</td>
+        <td class="num"><span class="pill green">4.9%</span></td>
+        <td class="num">108</td>
+        <td class="num"><span class="pill amber">19.8%</span></td>
+        <td class="num">26</td>
+      </tr>
+      <tr>
+        <td><strong style="color:#0077B5">LinkedIn</strong></td>
+        <td class="num">532</td>
+        <td class="num">379</td>
+        <td class="num"><span class="pill green">71.2%</span></td>
+        <td class="num">22</td>
+        <td class="num"><span class="pill green">4.1%</span></td>
+        <td class="num">111</td>
+        <td class="num"><span class="pill amber">20.9%</span></td>
+        <td class="num">20</td>
+      </tr>
+      <tr>
+        <td><strong style="color:#1877F2">Facebook</strong></td>
+        <td class="num">461</td>
+        <td class="num">334</td>
+        <td class="num"><span class="pill green">72.5%</span></td>
+        <td class="num">11</td>
+        <td class="num"><span class="pill red">2.4%</span></td>
+        <td class="num">101</td>
+        <td class="num"><span class="pill red">21.9%</span></td>
+        <td class="num">15</td>
+      </tr>
+      <tr>
+        <td><strong style="color:#1D9E75">Organic</strong></td>
+        <td class="num">43</td>
+        <td class="num">25</td>
+        <td class="num"><span class="pill amber">58.1%</span></td>
+        <td class="num">1</td>
+        <td class="num"><span class="pill amber">2.3%</span></td>
+        <td class="num">10</td>
+        <td class="num"><span class="pill red">23.3%</span></td>
+        <td class="num">7</td>
+      </tr>
+      <tr>
+        <td>Others</td>
+        <td class="num">48</td>
+        <td class="num">20</td>
+        <td class="num"><span class="pill red">41.7%</span></td>
+        <td class="num">2</td>
+        <td class="num">4.2%</td>
+        <td class="num">15</td>
+        <td class="num"><span class="pill red">31.2%</span></td>
+        <td class="num">11</td>
+      </tr>
+      <tr>
+        <td>Direct/Inbound</td>
+        <td class="num">9</td>
+        <td class="num">3</td>
+        <td class="num"><span class="pill red">33.3%</span></td>
+        <td class="num">0</td>
+        <td class="num">0%</td>
+        <td class="num">4</td>
+        <td class="num"><span class="pill red">44.4%</span></td>
+        <td class="num">2</td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr>
+        <td>Total</td>
+        <td class="num">1,639</td>
+        <td class="num">1,146</td>
+        <td class="num">69.9%</td>
+        <td class="num">63</td>
+        <td class="num">3.8%</td>
+        <td class="num">349</td>
+        <td class="num">21.3%</td>
+        <td class="num">81</td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<!-- ===== ROLES ===== -->
+<div class="panel" id="panel-roles">
+  <div class="ibox teal">👤 <strong>1,088 of 1,639 leads have designation data (66.4% fill rate)</strong>. 630 have job function (38.4%). CFO/Chief Financial Officer combined = <strong>121 leads (7.4% of total)</strong>. Finance + Accounting functions = 451 of 630 filled (71.6%). <strong>551 leads have no designation</strong> — worth improving data capture at lead form level.</div>
+
+  <div class="two-col">
+    <div>
+      <div class="section-title">Job function — all 1,639 leads</div>
+      <div class="chart-wrap" style="height:360px"><canvas id="jfAll" role="img" aria-label="All job functions"></canvas></div>
+    </div>
+    <div>
+      <div class="section-title">Top designations — all 1,639 leads</div>
+      <div class="chart-wrap" style="height:360px"><canvas id="desgAll" role="img" aria-label="All designations"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section-title">Complete job function table (all leads)</div>
+  <table class="data-table">
+    <thead><tr><th>Job Function</th><th class="num">Count</th><th class="num">% of total</th><th class="num">% of filled</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Finance</strong></td><td class="num">296</td><td class="num">18.1%</td><td class="num">47.0%</td></tr>
+      <tr><td><strong>Accounting</strong></td><td class="num">126</td><td class="num">7.7%</td><td class="num">20.0%</td></tr>
+      <tr><td>Business Development</td><td class="num">53</td><td class="num">3.2%</td><td class="num">8.4%</td></tr>
+      <tr><td>Finance & Accounting</td><td class="num">29</td><td class="num">1.8%</td><td class="num">4.6%</td></tr>
+      <tr><td>Consulting</td><td class="num">19</td><td class="num">1.2%</td><td class="num">3.0%</td></tr>
+      <tr><td>Operations</td><td class="num">14</td><td class="num">0.9%</td><td class="num">2.2%</td></tr>
+      <tr><td>Program & Project Management</td><td class="num">9</td><td class="num">0.5%</td><td class="num">1.4%</td></tr>
+      <tr><td>Legal</td><td class="num">6</td><td class="num">0.4%</td><td class="num">1.0%</td></tr>
+      <tr><td>Education & Research</td><td class="num">6</td><td class="num">0.4%</td><td class="num">1.0%</td></tr>
+      <tr><td>IT / Software Dev</td><td class="num">4</td><td class="num">0.2%</td><td class="num">0.6%</td></tr>
+      <tr><td>Sales</td><td class="num">4</td><td class="num">0.2%</td><td class="num">0.6%</td></tr>
+      <tr><td>Logistics / Supply Chain</td><td class="num">4</td><td class="num">0.2%</td><td class="num">0.6%</td></tr>
+      <tr><td>Others / Misc</td><td class="num">60</td><td class="num">3.7%</td><td class="num">9.5%</td></tr>
+      <tr style="background: var(--color-background-secondary)"><td><em>Not Filled</em></td><td class="num"><em>1,009</em></td><td class="num"><em>61.6%</em></td><td class="num">—</td></tr>
+    </tbody>
+    <tfoot><tr><td>Total</td><td class="num">1,639</td><td class="num">100%</td><td class="num"></td></tr></tfoot>
+  </table>
+
+  <div class="section-title">Complete designation table (top 35 titles)</div>
+  <table class="data-table">
+    <thead><tr><th>Designation</th><th class="num">Count</th><th class="num">% of total</th><th>Tier</th></tr></thead>
+    <tbody>
+      <tr><td>Chief Financial Officer</td><td class="num">91</td><td class="num">5.6%</td><td><span class="pill blue">C-Suite</span></td></tr>
+      <tr><td>Controller</td><td class="num">67</td><td class="num">4.1%</td><td><span class="pill green">Senior</span></td></tr>
+      <tr><td>Owner</td><td class="num">31</td><td class="num">1.9%</td><td><span class="pill blue">C-Suite</span></td></tr>
+      <tr><td>CFO</td><td class="num">30</td><td class="num">1.8%</td><td><span class="pill blue">C-Suite</span></td></tr>
+      <tr><td>Finance Manager</td><td class="num">23</td><td class="num">1.4%</td><td><span class="pill amber">Mid-Senior</span></td></tr>
+      <tr><td>Director of Finance</td><td class="num">21</td><td class="num">1.3%</td><td><span class="pill green">Senior</span></td></tr>
+      <tr><td>CEO / Chief Executive Officer</td><td class="num">19</td><td class="num">1.2%</td><td><span class="pill blue">C-Suite</span></td></tr>
+      <tr><td>Founder</td><td class="num">11</td><td class="num">0.7%</td><td><span class="pill blue">C-Suite</span></td></tr>
+      <tr><td>Accountant</td><td class="num">11</td><td class="num">0.7%</td><td><span class="pill amber">Mid</span></td></tr>
+      <tr><td>Director</td><td class="num">11</td><td class="num">0.7%</td><td><span class="pill green">Senior</span></td></tr>
+      <tr><td>President</td><td class="num">11</td><td class="num">0.7%</td><td><span class="pill blue">C-Suite</span></td></tr>
+      <tr><td>Manager</td><td class="num">10</td><td class="num">0.6%</td><td><span class="pill amber">Mid</span></td></tr>
+      <tr><td>Head of Finance</td><td class="num">8</td><td class="num">0.5%</td><td><span class="pill green">Senior</span></td></tr>
+      <tr><td>Accounting Manager</td><td class="num">8</td><td class="num">0.5%</td><td><span class="pill amber">Mid-Senior</span></td></tr>
+      <tr><td>Corporate Controller</td><td class="num">7</td><td class="num">0.4%</td><td><span class="pill green">Senior</span></td></tr>
+      <tr><td>Executive Director</td><td class="num">7</td><td class="num">0.4%</td><td><span class="pill green">Senior</span></td></tr>
+      <tr><td>Finance Director</td><td class="num">7</td><td class="num">0.4%</td><td><span class="pill green">Senior</span></td></tr>
+      <tr><td>Chief Executive Officer</td><td class="num">6</td><td class="num">0.4%</td><td><span class="pill blue">C-Suite</span></td></tr>
+      <tr><td>Managing Director</td><td class="num">5</td><td class="num">0.3%</td><td><span class="pill blue">C-Suite</span></td></tr>
+      <tr><td>Director of Accounting</td><td class="num">5</td><td class="num">0.3%</td><td><span class="pill green">Senior</span></td></tr>
+      <tr><td>Treasurer</td><td class="num">4</td><td class="num">0.2%</td><td><span class="pill green">Senior</span></td></tr>
+      <tr><td>VP of Finance</td><td class="num">4</td><td class="num">0.2%</td><td><span class="pill green">Senior</span></td></tr>
+      <tr><td>Cfo (alt spelling)</td><td class="num">4</td><td class="num">0.2%</td><td><span class="pill blue">C-Suite</span></td></tr>
+      <tr><td>Group CFO</td><td class="num">3</td><td class="num">0.2%</td><td><span class="pill blue">C-Suite</span></td></tr>
+      <tr><td>Plant Controller</td><td class="num">3</td><td class="num">0.2%</td><td><span class="pill green">Senior</span></td></tr>
+      <tr><td>Financial Controller</td><td class="num">3</td><td class="num">0.2%</td><td><span class="pill green">Senior</span></td></tr>
+      <tr><td>Managing Partner</td><td class="num">3</td><td class="num">0.2%</td><td><span class="pill blue">C-Suite</span></td></tr>
+      <tr><td>Chief Operating Officer</td><td class="num">3</td><td class="num">0.2%</td><td><span class="pill blue">C-Suite</span></td></tr>
+      <tr><td>Senior Accounting Manager</td><td class="num">3</td><td class="num">0.2%</td><td><span class="pill amber">Senior</span></td></tr>
+      <tr><td>Principal Consultant</td><td class="num">2</td><td class="num">0.1%</td><td><span class="pill green">Senior</span></td></tr>
+      <tr><td>All Others (1–2 each)</td><td class="num">~180</td><td class="num">~11%</td><td>Mixed</td></tr>
+      <tr style="background: var(--color-background-secondary)"><td><em>Not Filled</em></td><td class="num"><em>551</em></td><td class="num"><em>33.6%</em></td><td>—</td></tr>
+    </tbody>
+    <tfoot><tr><td>Total</td><td class="num">1,639</td><td class="num">100%</td><td></td></tr></tfoot>
+  </table>
+</div>
+
+<!-- ===== INDUSTRY FULL ===== -->
+<div class="panel" id="panel-industry">
+  <div class="ibox coral">🏭 <strong>951 of 1,639 leads (58%) have no industry data</strong> — biggest data gap. Of 688 filled: <strong>Accounting (93) + Financial Services (80) + Banking (27) = 200 core FS leads</strong>. Add Insurance (11), Finance (7), VC/PE (7), Investment Banking (6) = <strong>231 total pure finance leads (33.6% of filled)</strong>. Government (21) comes mostly from reactivated. Construction (19) and Manufacturing (19) tied at #6.</div>
+
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-label">Data Filled</div><div class="kpi-val">688</div><div class="kpi-sub">42% fill rate</div></div>
+    <div class="kpi"><div class="kpi-label">Not Filled</div><div class="kpi-val">951</div><div class="kpi-sub">58% missing</div></div>
+    <div class="kpi"><div class="kpi-label">Top Industry</div><div class="kpi-val">Accounting</div><div class="kpi-sub">93 leads (13.5% of filled)</div></div>
+    <div class="kpi"><div class="kpi-label">Finance+Banking</div><div class="kpi-val">231</div><div class="kpi-sub">33.6% of filled records</div></div>
+  </div>
+
+  <div class="section-title">Top 20 raw industries — filled records (688)</div>
+  <div class="chart-wrap" style="height:400px"><canvas id="indRawAll" role="img" aria-label="All industries"></canvas></div>
+
+  <div class="section-title">Complete industry table (all records with counts)</div>
+  <table class="data-table">
+    <thead><tr><th>Industry</th><th class="num">Count</th><th class="num">% of filled</th><th class="num">% of total</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Accounting</strong></td><td class="num">93</td><td class="num">13.5%</td><td class="num">5.7%</td></tr>
+      <tr><td><strong>Financial Services</strong></td><td class="num">80</td><td class="num">11.6%</td><td class="num">4.9%</td></tr>
+      <tr><td>Banking</td><td class="num">27</td><td class="num">3.9%</td><td class="num">1.6%</td></tr>
+      <tr><td>Hospitals & Health Care</td><td class="num">25</td><td class="num">3.6%</td><td class="num">1.5%</td></tr>
+      <tr><td>Business Consulting & Services</td><td class="num">21</td><td class="num">3.1%</td><td class="num">1.3%</td></tr>
+      <tr><td>Non-profit Organizations</td><td class="num">19</td><td class="num">2.8%</td><td class="num">1.2%</td></tr>
+      <tr><td>IT Services & IT Consulting</td><td class="num">19</td><td class="num">2.8%</td><td class="num">1.2%</td></tr>
+      <tr><td>Construction</td><td class="num">19</td><td class="num">2.8%</td><td class="num">1.2%</td></tr>
+      <tr><td>Manufacturing</td><td class="num">19</td><td class="num">2.8%</td><td class="num">1.2%</td></tr>
+      <tr><td>Government Administration</td><td class="num">17</td><td class="num">2.5%</td><td class="num">1.0%</td></tr>
+      <tr><td>Higher Education</td><td class="num">16</td><td class="num">2.3%</td><td class="num">1.0%</td></tr>
+      <tr><td>Real Estate</td><td class="num">14</td><td class="num">2.0%</td><td class="num">0.9%</td></tr>
+      <tr><td>Software Development</td><td class="num">13</td><td class="num">1.9%</td><td class="num">0.8%</td></tr>
+      <tr><td>Retail</td><td class="num">13</td><td class="num">1.9%</td><td class="num">0.8%</td></tr>
+      <tr><td>Others (misc)</td><td class="num">13</td><td class="num">1.9%</td><td class="num">0.8%</td></tr>
+      <tr><td>Insurance</td><td class="num">11</td><td class="num">1.6%</td><td class="num">0.7%</td></tr>
+      <tr><td>IT, Technology & Telecom</td><td class="num">9</td><td class="num">1.3%</td><td class="num">0.5%</td></tr>
+      <tr><td>Hospitality</td><td class="num">8</td><td class="num">1.2%</td><td class="num">0.5%</td></tr>
+      <tr><td>Finance, Insurance & Banking Svcs</td><td class="num">8</td><td class="num">1.2%</td><td class="num">0.5%</td></tr>
+      <tr><td>Food & Beverage Services</td><td class="num">7</td><td class="num">1.0%</td><td class="num">0.4%</td></tr>
+      <tr><td>Mining</td><td class="num">7</td><td class="num">1.0%</td><td class="num">0.4%</td></tr>
+      <tr><td>VC & Private Equity</td><td class="num">7</td><td class="num">1.0%</td><td class="num">0.4%</td></tr>
+      <tr><td>Finance</td><td class="num">7</td><td class="num">1.0%</td><td class="num">0.4%</td></tr>
+      <tr><td>Oil & Gas</td><td class="num">7</td><td class="num">1.0%</td><td class="num">0.4%</td></tr>
+      <tr><td>Motor Vehicle Manufacturing</td><td class="num">6</td><td class="num">0.9%</td><td class="num">0.4%</td></tr>
+      <tr><td>Pharmaceutical Manufacturing</td><td class="num">6</td><td class="num">0.9%</td><td class="num">0.4%</td></tr>
+      <tr><td>Renewable Energy / Semiconductor</td><td class="num">6</td><td class="num">0.9%</td><td class="num">0.4%</td></tr>
+      <tr><td>Investment Banking</td><td class="num">6</td><td class="num">0.9%</td><td class="num">0.4%</td></tr>
+      <tr><td>Transportation & Logistics</td><td class="num">6</td><td class="num">0.9%</td><td class="num">0.4%</td></tr>
+      <tr><td>Consulting</td><td class="num">6</td><td class="num">0.9%</td><td class="num">0.4%</td></tr>
+      <tr><td>Defense & Space Manufacturing</td><td class="num">5</td><td class="num">0.7%</td><td class="num">0.3%</td></tr>
+      <tr><td>Investment Management</td><td class="num">5</td><td class="num">0.7%</td><td class="num">0.3%</td></tr>
+      <tr><td>Packaging & Containers Mfg</td><td class="num">5</td><td class="num">0.7%</td><td class="num">0.3%</td></tr>
+      <tr><td>All others (1–4 each)</td><td class="num">~78</td><td class="num">~11.3%</td><td class="num">~4.8%</td></tr>
+      <tr style="background: var(--color-background-secondary)"><td><em>Not Filled</em></td><td class="num"><em>951</em></td><td class="num">—</td><td class="num"><em>58.0%</em></td></tr>
+    </tbody>
+    <tfoot><tr><td>Total</td><td class="num">1,639</td><td class="num"></td><td class="num">100%</td></tr></tfoot>
+  </table>
+</div>
+
+<!-- ===== JOB FUNCTION × STAGE ===== -->
+<div class="panel" id="panel-crossjf">
+  <div class="ibox teal">📊 <strong>Finance function has the highest PDE rate (4.1%)</strong> — most serious about the program. Consulting has 2 CNC (unusual). Legal has 1 CNC. Accounting has 25 rejected (19.8% rejection rate within the function). Business Dev is middle of the pack. Operations has 0 rejections — very receptive audience.</div>
+
+  <div class="section-title">Job function × stage — stacked view</div>
+  <div class="legend">
+    <span class="leg-item"><span class="leg-sq" style="background:#1D9E75"></span>Lead Called</span>
+    <span class="leg-item"><span class="leg-sq" style="background:#EF9F27"></span>PDE</span>
+    <span class="leg-item"><span class="leg-sq" style="background:#E24B4A"></span>Rejected</span>
+    <span class="leg-item"><span class="leg-sq" style="background:#888780"></span>Raw/CNC/Others</span>
+  </div>
+  <div class="chart-wrap" style="height:320px"><canvas id="jfStageChart" role="img" aria-label="Job function by stage"></canvas></div>
+
+  <div class="section-title">Job function × stage — full table</div>
+  <table class="data-table">
+    <thead><tr><th>Job Function</th><th class="num">Total</th><th class="num">Called</th><th class="num">PDE</th><th class="num">PDE%</th><th class="num">Rejected</th><th class="num">Rej%</th><th class="num">CNC</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Finance</strong></td><td class="num">296</td><td class="num">212</td><td class="num">12</td><td class="num"><span class="pill green">4.1%</span></td><td class="num">62</td><td class="num">20.9%</td><td class="num">0</td></tr>
+      <tr><td>Accounting</td><td class="num">126</td><td class="num">93</td><td class="num">5</td><td class="num">4.0%</td><td class="num">25</td><td class="num">19.8%</td><td class="num">0</td></tr>
+      <tr><td>Business Development</td><td class="num">53</td><td class="num">36</td><td class="num">2</td><td class="num">3.8%</td><td class="num">12</td><td class="num">22.6%</td><td class="num">0</td></tr>
+      <tr><td>Finance & Accounting</td><td class="num">29</td><td class="num">20</td><td class="num">3</td><td class="num"><span class="pill green">10.3%</span></td><td class="num">5</td><td class="num">17.2%</td><td class="num">1</td></tr>
+      <tr><td>Consulting</td><td class="num">19</td><td class="num">12</td><td class="num">2</td><td class="num">10.5%</td><td class="num">3</td><td class="num">15.8%</td><td class="num">2</td></tr>
+      <tr><td>Operations</td><td class="num">14</td><td class="num">12</td><td class="num">0</td><td class="num">0%</td><td class="num">2</td><td class="num">14.3%</td><td class="num">0</td></tr>
+      <tr><td>Legal</td><td class="num">6</td><td class="num">3</td><td class="num">1</td><td class="num">16.7%</td><td class="num">1</td><td class="num">16.7%</td><td class="num">1</td></tr>
+      <tr><td>Proj/Program Mgmt</td><td class="num">9</td><td class="num">5</td><td class="num">0</td><td class="num">0%</td><td class="num">1</td><td class="num">11.1%</td><td class="num">0</td></tr>
+      <tr><td>Education & Research</td><td class="num">6</td><td class="num">3</td><td class="num">0</td><td class="num">0%</td><td class="num">1</td><td class="num">16.7%</td><td class="num">0</td></tr>
+      <tr><td>Sales</td><td class="num">4</td><td class="num">1</td><td class="num">0</td><td class="num">0%</td><td class="num">2</td><td class="num">50%</td><td class="num">0</td></tr>
+      <tr><td><em>Not Filled (1,009)</em></td><td class="num"><em>1,009</em></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ===== INDUSTRY × STAGE ===== -->
+<div class="panel" id="panel-crossind">
+  <div class="ibox amber">📊 <strong>Financial Services (56 called, 21 rejected = 26% rej rate)</strong> — slightly above average rejection. <strong>Accounting (65 called, 20 rejected = 21.5%)</strong> — on par with average. <strong>Government Administration (15 called, 1 rejected = 6.7% rej rate)</strong> — best conversion quality of any industry! <strong>Real Estate (12 called, 1 rejected)</strong> — also very low rejection. Banking has the highest rejection (12 of 27 = 44%) — likely profile mismatch.</div>
+
+  <div class="section-title">Top industries × stage — stacked bar</div>
+  <div class="legend">
+    <span class="leg-item"><span class="leg-sq" style="background:#1D9E75"></span>Lead Called</span>
+    <span class="leg-item"><span class="leg-sq" style="background:#EF9F27"></span>PDE</span>
+    <span class="leg-item"><span class="leg-sq" style="background:#E24B4A"></span>Rejected</span>
+    <span class="leg-item"><span class="leg-sq" style="background:#888780"></span>Raw/CNC/Others</span>
+  </div>
+  <div class="chart-wrap" style="height:380px"><canvas id="indStageChart" role="img" aria-label="Industry by stage"></canvas></div>
+
+  <div class="section-title">Industry × stage — full table (filled records only)</div>
+  <table class="data-table">
+    <thead><tr><th>Industry</th><th class="num">Total</th><th class="num">Called</th><th class="num">PDE</th><th class="num">Rejected</th><th class="num">Rej%</th></tr></thead>
+    <tbody>
+      <tr><td>Accounting</td><td class="num">93</td><td class="num">65</td><td class="num">3</td><td class="num">20</td><td class="num"><span class="pill amber">21.5%</span></td></tr>
+      <tr><td>Financial Services</td><td class="num">80</td><td class="num">56</td><td class="num">3</td><td class="num">21</td><td class="num"><span class="pill amber">26.3%</span></td></tr>
+      <tr><td>Banking</td><td class="num">27</td><td class="num">12</td><td class="num">0</td><td class="num">12</td><td class="num"><span class="pill red">44.4%</span></td></tr>
+      <tr><td>Hospitals & Health Care</td><td class="num">25</td><td class="num">21</td><td class="num">0</td><td class="num">4</td><td class="num"><span class="pill green">16.0%</span></td></tr>
+      <tr><td>Business Consulting & Svcs</td><td class="num">21</td><td class="num">13</td><td class="num">2</td><td class="num">6</td><td class="num"><span class="pill amber">28.6%</span></td></tr>
+      <tr><td>Non-profit Orgs</td><td class="num">19</td><td class="num">13</td><td class="num">1</td><td class="num">5</td><td class="num"><span class="pill amber">26.3%</span></td></tr>
+      <tr><td>IT Services & Consulting</td><td class="num">19</td><td class="num">16</td><td class="num">0</td><td class="num">3</td><td class="num"><span class="pill green">15.8%</span></td></tr>
+      <tr><td>Construction</td><td class="num">19</td><td class="num">12</td><td class="num">0</td><td class="num">4</td><td class="num"><span class="pill amber">21.1%</span></td></tr>
+      <tr><td>Manufacturing</td><td class="num">19</td><td class="num">12</td><td class="num">2</td><td class="num">3</td><td class="num"><span class="pill green">15.8%</span></td></tr>
+      <tr><td>Government Administration</td><td class="num">17</td><td class="num">15</td><td class="num">1</td><td class="num">1</td><td class="num"><span class="pill green">5.9%</span></td></tr>
+      <tr><td>Higher Education</td><td class="num">16</td><td class="num">14</td><td class="num">1</td><td class="num">1</td><td class="num"><span class="pill green">6.3%</span></td></tr>
+      <tr><td>Real Estate</td><td class="num">14</td><td class="num">12</td><td class="num">1</td><td class="num">1</td><td class="num"><span class="pill green">7.1%</span></td></tr>
+      <tr><td>Software Development</td><td class="num">13</td><td class="num">9</td><td class="num">0</td><td class="num">4</td><td class="num"><span class="pill amber">30.8%</span></td></tr>
+      <tr><td>Retail</td><td class="num">13</td><td class="num">7</td><td class="num">1</td><td class="num">2</td><td class="num"><span class="pill green">15.4%</span></td></tr>
+      <tr><td>Insurance</td><td class="num">11</td><td class="num">8</td><td class="num">0</td><td class="num">2</td><td class="num"><span class="pill green">18.2%</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+function sw(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('panel-'+id).classList.add('active');
+}
+const isDark=matchMedia('(prefers-color-scheme:dark)').matches;
+const gc=isDark?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.06)';
+const tc=isDark?'#aaa':'#666';
+const CALLED='#1D9E75',PDE='#EF9F27',REJ='#E24B4A',OTHER='#888780';
+const PAL=['#1B4F72','#1D9E75','#D85A30','#D4537E','#EF9F27','#378ADD','#639922','#888780','#7F77DD','#5DCAA5','#F0997B','#BA7517','#2E6DA4'];
+
+const ax=()=>({responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10}},grid:{color:gc}}}});
+
+// SOURCE QUALITY stacked
+new Chart('srcQualChart',{type:'bar',data:{
+  labels:['Google (546)','LinkedIn (532)','Facebook (461)','Organic (43)','Others (48)'],
+  datasets:[
+    {label:'Lead Called',data:[385,379,334,25,20],backgroundColor:CALLED,borderRadius:0},
+    {label:'PDE',data:[27,22,11,1,2],backgroundColor:PDE,borderRadius:0},
+    {label:'Rejected',data:[108,111,101,10,15],backgroundColor:REJ,borderRadius:0},
+    {label:'Raw/CNC/Others',data:[26,20,15,7,11],backgroundColor:OTHER,borderRadius:0}
+  ]
+},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:tc,font:{size:10}},grid:{color:gc},stacked:true},y:{ticks:{color:tc,font:{size:10}},grid:{color:gc},stacked:true}}}});
+
+// JOB FUNCTION all
+new Chart('jfAll',{type:'bar',data:{
+  labels:['Not Filled','Finance','Accounting','Business Dev','Finance & Acctg','Consulting','Operations','Proj Mgmt','Legal','Edu & Research','Others','IT/Sales/Logistics'],
+  datasets:[{data:[1009,296,126,53,29,19,14,9,6,6,5,16],backgroundColor:[OTHER,...PAL],borderRadius:3}]
+},options:{...ax(),indexAxis:'y',scales:{x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:9}},grid:{color:gc}}}}});
+
+// DESIGNATION all
+new Chart('desgAll',{type:'bar',data:{
+  labels:['Not Filled','Chief Financial Officer','Controller','Owner','CFO','Finance Manager','Dir of Finance','CEO/Exec','Founder','Accountant','Director','President','Manager','Head of Finance','Acctg Manager'],
+  datasets:[{data:[551,91,67,31,30,23,21,19,11,11,11,11,10,8,8],backgroundColor:[OTHER,...PAL],borderRadius:3}]
+},options:{...ax(),indexAxis:'y',scales:{x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:9}},grid:{color:gc}}}}});
+
+// INDUSTRY full top 20
+new Chart('indRawAll',{type:'bar',data:{
+  labels:['Accounting','Financial Services','Banking','Hospitals & Health Care','Biz Consulting & Svcs','Non-profit Orgs','IT Services','Construction','Manufacturing','Govt Administration','Higher Education','Real Estate','Software Development','Retail','Insurance','IT, Tech & Telecom','Hospitality','Finance Ins & Banking','Food & Beverage Svcs','Mining'],
+  datasets:[{data:[93,80,27,25,21,19,19,19,19,17,16,14,13,13,11,9,8,8,7,7],backgroundColor:PAL,borderRadius:3}]
+},options:{...ax(),indexAxis:'y',scales:{x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:9}},grid:{color:gc}}}}});
+
+// JF x STAGE
+new Chart('jfStageChart',{type:'bar',data:{
+  labels:['Finance (296)','Accounting (126)','Biz Dev (53)','Fin & Acctg (29)','Consulting (19)','Operations (14)','Proj Mgmt (9)','Legal (6)','Edu & Research (6)','Sales (4)'],
+  datasets:[
+    {label:'Lead Called',data:[212,93,36,20,12,12,5,3,3,1],backgroundColor:CALLED,borderRadius:0},
+    {label:'PDE',data:[12,5,2,3,2,0,0,1,0,0],backgroundColor:PDE,borderRadius:0},
+    {label:'Rejected',data:[62,25,12,5,3,2,1,1,1,2],backgroundColor:REJ,borderRadius:0},
+    {label:'Raw/CNC/Others',data:[10,3,3,1,2,0,3,1,2,1],backgroundColor:OTHER,borderRadius:0}
+  ]
+},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:tc,font:{size:10}},grid:{color:gc},stacked:true},y:{ticks:{color:tc,font:{size:9}},grid:{color:gc},stacked:true}}}});
+
+// IND x STAGE
+new Chart('indStageChart',{type:'bar',data:{
+  labels:['Accounting (93)','Financial Svcs (80)','Banking (27)','Hospitals (25)','Biz Consulting (21)','Non-profit (19)','IT Services (19)','Construction (19)','Manufacturing (19)','Govt Admin (17)','Higher Ed (16)','Real Estate (14)','Software Dev (13)','Retail (13)','Insurance (11)'],
+  datasets:[
+    {label:'Lead Called',data:[65,56,12,21,13,13,16,12,12,15,14,12,9,7,8],backgroundColor:CALLED,borderRadius:0},
+    {label:'PDE',data:[3,3,0,0,2,1,0,0,2,1,1,1,0,1,0],backgroundColor:PDE,borderRadius:0},
+    {label:'Rejected',data:[20,21,12,4,6,5,3,4,3,1,1,1,4,2,2],backgroundColor:REJ,borderRadius:0},
+    {label:'Raw/Others',data:[5,0,3,0,0,0,0,3,2,0,0,0,0,3,1],backgroundColor:OTHER,borderRadius:0}
+  ]
+},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:tc,font:{size:9}},grid:{color:gc},stacked:true},y:{ticks:{color:tc,font:{size:9}},grid:{color:gc},stacked:true}}}});
+</script>
